@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="card details">
+  <div class="row controls">
+    <form class="select" method="get">
+      {% if section %}<input type="hidden" name="section" value="{{section}}">{% endif %}
+      <select name="field" aria-label="Survey question" data-submit>
+        {% for key, title in labels.items() %}<option value="{{key}}" {% if key==field %}selected{% endif %}>{{title}}</option>{% endfor %}
+      </select>{{icon('down',16)}}
+    </form>
+    <label class="search">{{icon('search',16)}}<input type="search" placeholder="Search answers" aria-label="Search answers"></label>
+  </div>
+  <h2>{{question}}</h2>
+  <div class="stats">
+    {% for name,val in [('Valid responses',results.total),('Missing or excluded',total-results.total)]+stats.items()|list %}
+      <div>{{name}} <strong>{{val}}</strong></div>
+    {% endfor %}
+  </div>
+  {% if results.multi %}<p>Each choice counts once per response. Percentages can add up to more than 100%.</p>{% endif %}
+  <table>
+    <thead><tr><th>Answer</th><th class="visual">Share of valid responses</th><th>Count</th><th>Share</th></tr></thead>
+    <tbody>
+      {% for r in results.rows %}
+      <tr data-search="{{r.name}}"><td>{{r.name}}</td><td class="visual"><div class="track"><div style="width:{{r.percent}}%"></div></div></td>
+        <td>{{r.count}}</td><td>{{r.percent}}%</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p id="empty" hidden>No matching answers.</p>
+</section>
+{% endblock %}

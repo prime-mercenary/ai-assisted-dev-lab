@@ -1,0 +1,74 @@
+{% macro icon(name, size=18) -%}
+<svg class="icon" width="{{size}}" height="{{size}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="{{ {
+'overview':'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+'explore':'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2 M3 9h18M3 15h18M10 9v12',
+'cleaning':'M10 3q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9ZM19 2v6M16 5h6M19 16v5M16.5 18.5h5',
+'help':'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9.3 9a2.8 2.8 0 1 1 4 2.6Q12 12.3 12 14M12 17h.01',
+'calendar':'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4M17 3v4M3 10h18',
+'file':'M14 2H6q-2 0-2 2v16q0 2 2 2h12q2 0 2-2V8z M14 2v6h6M8 12h8v6H8zM12 12v6M8 15h8',
+'filter':'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+'down':'M6 9l6 6 6-6','right':'M5 12h14m-6-6 6 6-6 6',
+'download':'M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4',
+'users':'M15 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 4a3.5 3.5 0 0 1 0 6.5M17 15a4 4 0 0 1 4 4v2',
+'moon':'M20.8 13.5A9 9 0 0 1 10.5 3.2 9 9 0 1 0 20.8 13.5ZM18 2v5M15.5 4.5h5',
+'monitor':'M4 3h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V5q0-2 2-2M12 17v4m-4 0h8',
+'car':'M3 17v3h3v-3m12 0v3h3v-3M5 10l2-5q.3-1 2-1h6q1.7 0 2 1l2 5M2 9l3 1h14l3-1M5 10l-2 3v4h18v-4l-2-3M6 14h2m8 0h2',
+'close':'M5 5l14 14M5 19 19 5',
+'expand':'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+'search':'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5',
+'trend':'M3 17l6-6 4 4 8-9m-6 0h6v6'
+}[name] }}"/></svg>
+{%- endmacro %}
+{% set titles = {'overview':'Survey overview', 'explore':'Data explorer', 'cleaning':'Data cleaning'} %}
+{% set query = '?section=' ~ section|urlencode if section else '' %}
+{% macro link(field) -%}/explore?field={{field}}{% if section %}&amp;section={{section|urlencode}}{% endif %}{%- endmacro %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{titles[page]}} · ClassPulse</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="/static/logo.svg">
+  <script src="/static/site.js" defer></script>
+</head>
+<body>
+<header><div class="wrap top">
+  <a class="brand" href="/{{query}}"><img width="34" height="34" src="/static/logo.svg" alt="">ClassPulse</a>
+  <nav aria-label="Dashboard">
+    {% for id, text, path in [('overview','Overview','/'), ('explore','Data explorer','/explore'), ('cleaning','Data cleaning','/cleaning')] %}
+      <a href="{{path}}{{query}}" {% if page==id %}aria-current="page"{% endif %}>{{icon(id,17)}}{{text}}</a>
+    {% endfor %}
+  </nav>
+  <span class="source">{{icon('file',17)}} Class survey.csv</span>
+  <button class="plain" data-open="help" aria-label="About this dashboard">{{icon('help',21)}}</button>
+</div></header>
+<main class="wrap">
+  <div class="heading">
+    <div><h1>{{titles[page]}}</h1>
+      <div class="meta">{{icon('calendar',16)}} {{period}} <i></i> {{'Section ' ~ section if section else choices|length ~ ' sections'}} <i></i> {{labels|length}} questions</div>
+    </div>
+    <div class="actions">
+      <form method="get" class="select">{{icon('filter',17)}}
+        {% if field %}<input type="hidden" name="field" value="{{field}}">{% endif %}
+        <select name="section" aria-label="Filter by section" data-submit>
+          <option value="">All sections</option>
+          {% for choice in choices %}<option value="{{choice}}" {% if choice==section %}selected{% endif %}>Section {{choice}}</option>{% endfor %}
+        </select>{{icon('down',16)}}
+      </form>
+      <a class="button" href="/export.csv{{query}}" download title="Download cleaned responses for this selection">{{icon("download",17)}} Export CSV</a>
+    </div>
+  </div>
+  {% block body %}{% endblock %}
+</main>
+<footer class="wrap">ClassPulse <i></i> Class survey.csv <span>Analysed with pandas and Matplotlib</span></footer>
+<dialog id="help">
+  <div class="row"><h2>About ClassPulse</h2><button class="plain" data-close aria-label="Close">{{icon('close')}}</button></div>
+  <p>This dashboard reads the local Class survey.csv file. Select a section to update the charts, tables and CSV download together.</p>
+  <p>The small charts show submissions per active 30-second interval and averages or medians for consecutive groups of answers, in time order.</p>
+  <p>Data explorer includes all 15 questions. Percentages use valid responses for each question. Multi-choice totals can exceed 100%.</p>
+  <p>Export CSV downloads the cleaned answers without timestamps. The original file stays unchanged.</p>
+  <a class="text-link" href="/cleaning{{query}}">View cleaning details {{icon('right',16)}}</a>
+</dialog>
+</body></html>
