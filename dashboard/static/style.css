@@ -131,6 +131,19 @@ tbody tr:hover {background:#f7fafb}
 .audit {min-width:720px}
 .audit td:nth-child(4) {color:var(--green);white-space:nowrap}
 .audit td {max-width:275px}
+.class-breakdown {margin-top:30px}
+.class-breakdown>p {color:var(--muted);margin:6px 0 18px}
+.class-card {margin-bottom:var(--gap)}
+.class-card>.row span,.class-questions small {color:var(--muted);font-size:13px;font-weight:400}
+.class-questions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:16px 0}
+.class-questions details {border-top:1px solid var(--line);padding:12px 0;min-width:0}
+.class-questions summary {display:flex;justify-content:space-between;gap:10px;color:var(--ink)}
+.class-questions summary::before {content:'+';color:var(--green);font-weight:bold}
+.class-questions details[open] summary::before {content:'−'}
+.class-questions summary small {margin-left:auto;text-align:right}
+.class-questions p {color:var(--muted);font-size:12px;margin:8px 0}
+.class-questions table {font-size:13px}
+@media(max-width:790px) {.class-questions {grid-template-columns:1fr}}
 @media(max-width:1150px) {
   :root {--gap:16px}
   .wrap {width:94%}

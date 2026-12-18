@@ -105,6 +105,12 @@ def report():
                    period=date_span(frame.time))
     if page == "overview":
         context.update(overview(data))
+        context["class_reports"] = [
+            dict(section=choice, total=len(survey.select(choice).frame),
+                 questions=[dict(key=key, title=title, result=ranking(survey.select(choice), key))
+                            for key, title in LABELS.items() if key != "section"])
+            for choice in choices if not section or choice == section
+        ]
     elif page == "explore":
         field = request.args.get("field", "language")
         if field not in LABELS:
